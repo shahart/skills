@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30.21in" height="11.28in" viewBox="0 0 2899.99169921875 1083">
+<rect width="100%" height="100%" fill="#fbfaf6"/>
+<style>text{font-family:Arial,"Noto Sans Hebrew",sans-serif;fill:#15263d}.name{font-size:24px;font-weight:600}.dates{font-size:16px;fill:#53657a}.gen{font-size:16px;font-weight:700;letter-spacing:1px;fill:#a57c38}.title{font-size:34px;font-weight:700}.sub,.legend{font-size:16px;fill:#53657a}.person-card{stroke:#344c68;stroke-width:2.5}.sex-male{fill:#e8f1fa}.sex-female{fill:#f7edf2}.sex-unspecified{fill:#fffdf7}.connector-underlay{fill:none;stroke:#fbfaf6;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.connector{fill:none;stroke:#718197;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.divorced-union{stroke-dasharray:7 5}.family-event-label{font-size:13px;fill:#53657a;paint-order:stroke;stroke:#fbfaf6;stroke-width:5px;stroke-linejoin:round}.hub{fill:#718197;stroke:#fbfaf6;stroke-width:2}</style>
+<text class="title" x="1449.995849609375" y="50" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">The Morgan-Reed family</text>
+<text class="sub" x="1449.995849609375" y="78" text-anchor="middle">14 people · 5 family records</text>
+<rect x="1224.995849609375" y="111" width="20" height="20" rx="5" class="sex-male" stroke="#344c68" stroke-width="1.5"/>
+<text class="legend" x="1361.995849609375" y="127" text-anchor="end" direction="ltr">Male</text>
+<rect x="1374.995849609375" y="111" width="20" height="20" rx="5" class="sex-female" stroke="#344c68" stroke-width="1.5"/>
+<text class="legend" x="1511.995849609375" y="127" text-anchor="end" direction="ltr">Female</text>
+<rect x="1524.995849609375" y="111" width="20" height="20" rx="5" class="sex-unspecified" stroke="#344c68" stroke-width="1.5"/>
+<text class="legend" x="1661.995849609375" y="127" text-anchor="end" direction="ltr">Unspecified</text>
+<text class="gen" x="100" y="178">Ancestors · 1</text>
+<text class="gen" x="100" y="406">Home generation · 0</text>
+<text class="gen" x="100" y="634">Descendants · 1</text>
+<text class="gen" x="100" y="862">Descendants · 2</text>
+<g data-family-ref="@F1@" data-parent-lane="319.6" data-child-lane="402.4">
+<path class="connector-underlay" d="M 1024.995849609375 299 V 319.6"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I1@" d="M 1024.995849609375 299 V 319.6"/>
+<path class="connector-underlay" d="M 1364.995849609375 299 V 319.6"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I2@" d="M 1364.995849609375 299 V 319.6"/>
+<path class="connector-underlay" d="M 1024.995849609375 319.6 H 1364.995849609375"/>
+<path class="connector" data-role="spouse-bar" d="M 1024.995849609375 319.6 H 1364.995849609375"/>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F1@" x="1203.995849609375" y="334.6" text-anchor="start" direction="auto" unicode-bidi="plaintext">Married · 20 JUN 1972 · Boston,</text>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F1@" x="1203.995849609375" y="349.6" text-anchor="start" direction="auto" unicode-bidi="plaintext">Massachusetts</text>
+<path class="connector-underlay" d="M 1194.995849609375 319.6 V 402.4 H 1364.995849609375"/>
+<path class="connector" data-role="family-link" d="M 1194.995849609375 319.6 V 402.4 H 1364.995849609375"/>
+<path class="connector-underlay" d="M 1364.995849609375 402.4 H 1364.995849609375"/>
+<path class="connector" data-role="child-bar" d="M 1364.995849609375 402.4 H 1364.995849609375"/>
+<path class="connector-underlay" d="M 1364.995849609375 402.4 V 423"/>
+<path class="connector" data-role="child-stem" data-person-ref="@I3@" d="M 1364.995849609375 402.4 V 423"/>
+<circle class="hub" cx="1194.995849609375" cy="319.6" r="5"/>
+<circle class="hub" cx="1364.995849609375" cy="402.4" r="5"/>
+</g>
+<g data-family-ref="@F2@" data-parent-lane="332.2" data-child-lane="389.8">
+<path class="connector-underlay" d="M 1704.995849609375 299 V 332.2"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I4@" d="M 1704.995849609375 299 V 332.2"/>
+<path class="connector-underlay" d="M 2044.995849609375 299 V 332.2"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I5@" d="M 2044.995849609375 299 V 332.2"/>
+<path class="connector-underlay" d="M 1704.995849609375 332.2 H 2044.995849609375"/>
+<path class="connector" data-role="spouse-bar" d="M 1704.995849609375 332.2 H 2044.995849609375"/>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F2@" x="1883.995849609375" y="347.2" text-anchor="start" direction="auto" unicode-bidi="plaintext">Married · 4 SEP 1974 · Portland,</text>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F2@" x="1883.995849609375" y="362.2" text-anchor="start" direction="auto" unicode-bidi="plaintext">Oregon</text>
+<path class="connector-underlay" d="M 1874.995849609375 332.2 V 389.8 H 1704.995849609375"/>
+<path class="connector" data-role="family-link" d="M 1874.995849609375 332.2 V 389.8 H 1704.995849609375"/>
+<path class="connector-underlay" d="M 1704.995849609375 389.8 H 1704.995849609375"/>
+<path class="connector" data-role="child-bar" d="M 1704.995849609375 389.8 H 1704.995849609375"/>
+<path class="connector-underlay" d="M 1704.995849609375 389.8 V 423"/>
+<path class="connector" data-role="child-stem" data-person-ref="@I6@" d="M 1704.995849609375 389.8 V 423"/>
+<circle class="hub" cx="1874.995849609375" cy="332.2" r="5"/>
+<circle class="hub" cx="1704.995849609375" cy="389.8" r="5"/>
+</g>
+<g data-family-ref="@F3@" data-parent-lane="547.6" data-child-lane="630.4">
+<path class="connector-underlay" d="M 1704.995849609375 527 V 547.6"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I6@" d="M 1704.995849609375 527 V 547.6"/>
+<path class="connector-underlay" d="M 1364.995849609375 527 V 547.6"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I3@" d="M 1364.995849609375 527 V 547.6"/>
+<path class="connector-underlay" d="M 1364.995849609375 547.6 H 1704.995849609375"/>
+<path class="connector divorced-union" data-role="spouse-bar" d="M 1364.995849609375 547.6 H 1704.995849609375"/>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F3@" x="1543.995849609375" y="562.6" text-anchor="start" direction="auto" unicode-bidi="plaintext">Married · 10 OCT 1998 · Boston,</text>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F3@" x="1543.995849609375" y="577.6" text-anchor="start" direction="auto" unicode-bidi="plaintext">Massachusetts</text>
+<text class="family-event-label" data-role="divorce-label" data-family-ref="@F3@" x="1543.995849609375" y="592.6" text-anchor="start" direction="auto" unicode-bidi="plaintext">Divorced · 15 JUN 2015</text>
+<path class="connector-underlay" d="M 1534.995849609375 547.6 V 630.4 H 923.0"/>
+<path class="connector" data-role="family-link" d="M 1534.995849609375 547.6 V 630.4 H 923.0"/>
+<path class="connector-underlay" d="M 583.0 630.4 H 1263.0"/>
+<path class="connector" data-role="child-bar" d="M 583.0 630.4 H 1263.0"/>
+<path class="connector-underlay" d="M 583.0 630.4 V 651"/>
+<path class="connector" data-role="child-stem" data-person-ref="@I7@" d="M 583.0 630.4 V 651"/>
+<path class="connector-underlay" d="M 923.0 630.4 V 651"/>
+<path class="connector" data-role="child-stem" data-person-ref="@I8@" d="M 923.0 630.4 V 651"/>
+<path class="connector-underlay" d="M 1263.0 630.4 V 651"/>
+<path class="connector" data-role="child-stem" data-person-ref="@I9@" d="M 1263.0 630.4 V 651"/>
+<circle class="hub" cx="1534.995849609375" cy="547.6" r="5"/>
+<circle class="hub" cx="923.0" cy="630.4" r="5"/>
+</g>
+<g data-family-ref="@F5@" data-parent-lane="560.2" data-child-lane="617.8">
+<path class="connector-underlay" d="M 1704.995849609375 527 V 560.2"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I6@" d="M 1704.995849609375 527 V 560.2"/>
+<path class="connector-underlay" d="M 2044.995849609375 527 V 560.2"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I12@" d="M 2044.995849609375 527 V 560.2"/>
+<path class="connector-underlay" d="M 1704.995849609375 560.2 H 2044.995849609375"/>
+<path class="connector" data-role="spouse-bar" d="M 1704.995849609375 560.2 H 2044.995849609375"/>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F5@" x="1883.995849609375" y="575.2" text-anchor="start" direction="auto" unicode-bidi="plaintext">Married · 22 SEP 2017 · Portland,</text>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F5@" x="1883.995849609375" y="590.2" text-anchor="start" direction="auto" unicode-bidi="plaintext">Oregon</text>
+<path class="connector-underlay" d="M 1874.995849609375 560.2 V 617.8 H 2486.99169921875"/>
+<path class="connector" data-role="family-link" d="M 1874.995849609375 560.2 V 617.8 H 2486.99169921875"/>
+<path class="connector-underlay" d="M 2316.99169921875 617.8 H 2656.99169921875"/>
+<path class="connector" data-role="child-bar" d="M 2316.99169921875 617.8 H 2656.99169921875"/>
+<path class="connector-underlay" d="M 2316.99169921875 617.8 V 651"/>
+<path class="connector" data-role="child-stem" data-person-ref="@I13@" d="M 2316.99169921875 617.8 V 651"/>
+<path class="connector-underlay" d="M 2656.99169921875 617.8 V 651"/>
+<path class="connector" data-role="child-stem" data-person-ref="@I14@" d="M 2656.99169921875 617.8 V 651"/>
+<circle class="hub" cx="1874.995849609375" cy="560.2" r="5"/>
+<circle class="hub" cx="2486.99169921875" cy="617.8" r="5"/>
+</g>
+<g data-family-ref="@F4@" data-parent-lane="781.9" data-child-lane="852.1">
+<path class="connector-underlay" d="M 243.0 755 V 781.9"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I10@" d="M 243.0 755 V 781.9"/>
+<path class="connector-underlay" d="M 583.0 755 V 781.9"/>
+<path class="connector" data-role="parent-stem" data-person-ref="@I7@" d="M 583.0 755 V 781.9"/>
+<path class="connector-underlay" d="M 243.0 781.9 H 583.0"/>
+<path class="connector" data-role="spouse-bar" d="M 243.0 781.9 H 583.0"/>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F4@" x="422.0" y="796.9" text-anchor="start" direction="auto" unicode-bidi="plaintext">Married · 14 MAY 2023 · Seattle,</text>
+<text class="family-event-label" data-role="marriage-label" data-family-ref="@F4@" x="422.0" y="811.9" text-anchor="start" direction="auto" unicode-bidi="plaintext">Washington</text>
+<path class="connector-underlay" d="M 413.0 781.9 V 852.1 H 753.0"/>
+<path class="connector" data-role="family-link" d="M 413.0 781.9 V 852.1 H 753.0"/>
+<path class="connector-underlay" d="M 753.0 852.1 H 753.0"/>
+<path class="connector" data-role="child-bar" d="M 753.0 852.1 H 753.0"/>
+<path class="connector-underlay" d="M 753.0 852.1 V 879"/>
+<path class="connector" data-role="child-stem" data-person-ref="@I11@" d="M 753.0 852.1 V 879"/>
+<circle class="hub" cx="413.0" cy="781.9" r="5"/>
+<circle class="hub" cx="753.0" cy="852.1" r="5"/>
+</g>
+<rect data-person-ref="@I1@" data-sex="M" class="person-card sex-male" x="881.995849609375" y="195" width="286" height="104" rx="15"/>
+<text class="name" x="1024.995849609375" y="237" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Daniel Morgan</text>
+<text class="dates" x="1024.995849609375" y="271" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 14 FEB 1948</text>
+<rect data-person-ref="@I2@" data-sex="F" class="person-card sex-female" x="1221.995849609375" y="195" width="286" height="104" rx="15"/>
+<text class="name" x="1364.995849609375" y="237" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Ruth Morgan</text>
+<text class="dates" x="1364.995849609375" y="271" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 29 JUN 1950</text>
+<rect data-person-ref="@I4@" data-sex="M" class="person-card sex-male" x="1561.995849609375" y="195" width="286" height="104" rx="15"/>
+<text class="name" x="1704.995849609375" y="237" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Samuel Reed</text>
+<text class="dates" x="1704.995849609375" y="271" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 7 NOV 1946</text>
+<rect data-person-ref="@I5@" data-sex="F" class="person-card sex-female" x="1901.995849609375" y="195" width="286" height="104" rx="15"/>
+<text class="name" x="2044.995849609375" y="237" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Helen Reed</text>
+<text class="dates" x="2044.995849609375" y="271" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 18 APR 1949</text>
+<rect data-person-ref="@I3@" data-sex="F" class="person-card sex-female" x="1221.995849609375" y="423" width="286" height="104" rx="15"/>
+<text class="name" x="1364.995849609375" y="465" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Alex Morgan</text>
+<text class="dates" x="1364.995849609375" y="499" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 3 MAR 1975</text>
+<rect data-person-ref="@I6@" data-sex="M" class="person-card sex-male" x="1561.995849609375" y="423" width="286" height="104" rx="15"/>
+<text class="name" x="1704.995849609375" y="465" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Jamie Reed</text>
+<text class="dates" x="1704.995849609375" y="499" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 22 AUG 1977</text>
+<rect data-person-ref="@I12@" data-sex="F" class="person-card sex-female" x="1901.995849609375" y="423" width="286" height="104" rx="15"/>
+<text class="name" x="2044.995849609375" y="465" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Morgan Lee</text>
+<text class="dates" x="2044.995849609375" y="499" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 2 FEB 1982</text>
+<rect data-person-ref="@I10@" data-sex="M" class="person-card sex-male" x="100.0" y="651" width="286" height="104" rx="15"/>
+<text class="name" x="243.0" y="693" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Robin Clark</text>
+<text class="dates" x="243.0" y="727" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 9 DEC 2000</text>
+<rect data-person-ref="@I7@" data-sex="F" class="person-card sex-female" x="440.0" y="651" width="286" height="104" rx="15"/>
+<text class="name" x="583.0" y="693" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Taylor Morgan</text>
+<text class="dates" x="583.0" y="727" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 12 JAN 2001</text>
+<rect data-person-ref="@I8@" data-sex="M" class="person-card sex-male" x="780.0" y="651" width="286" height="104" rx="15"/>
+<text class="name" x="923.0" y="693" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Casey Morgan</text>
+<text class="dates" x="923.0" y="727" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 30 SEP 2004</text>
+<rect data-person-ref="@I9@" data-sex="M" class="person-card sex-male" x="1120.0" y="651" width="286" height="104" rx="15"/>
+<text class="name" x="1263.0" y="693" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Jordan Morgan</text>
+<text class="dates" x="1263.0" y="727" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 5 MAY 2008</text>
+<rect data-person-ref="@I13@" data-sex="F" class="person-card sex-female" x="2173.99169921875" y="651" width="286" height="104" rx="15"/>
+<text class="name" x="2316.99169921875" y="693" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Harper Reed</text>
+<text class="dates" x="2316.99169921875" y="727" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 11 NOV 2019</text>
+<rect data-person-ref="@I14@" data-sex="M" class="person-card sex-male" x="2513.99169921875" y="651" width="286" height="104" rx="15"/>
+<text class="name" x="2656.99169921875" y="693" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Cameron Reed</text>
+<text class="dates" x="2656.99169921875" y="727" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 16 APR 2022</text>
+<rect data-person-ref="@I11@" data-sex="F" class="person-card sex-female" x="610.0" y="879" width="286" height="104" rx="15"/>
+<text class="name" x="753.0" y="921" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">Avery Morgan</text>
+<text class="dates" x="753.0" y="955" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">נ׳ 1 JUL 2025</text>
+</svg>

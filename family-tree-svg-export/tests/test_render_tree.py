@@ -1,0 +1,173 @@
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import render_tree
+
+
+class FamilyTreeSvgTests(unittest.TestCase):
+    def setUp(self):
+        self.people = {
+            "@I1@": {"id": "@I1@", "name": "Parent One", "sex": "M", "birth": "1960", "death": "", "parents": [], "families": []},
+            "@I2@": {"id": "@I2@", "name": "Parent Two", "sex": "F", "birth": "1962", "death": "", "parents": [], "families": []},
+            "@I3@": {"id": "@I3@", "name": "Young Child", "sex": "M", "birth": "2012", "death": "", "parents": ["@F1@"], "families": []},
+            "@I4@": {"id": "@I4@", "name": "Oldest Child", "sex": "F", "birth": "1 JAN 2008", "death": "", "parents": ["@F1@"], "families": []},
+            "@I5@": {"id": "@I5@", "name": "Unknown Date Child", "sex": "", "birth": "", "death": "", "parents": ["@F1@"], "families": []},
+            "@I6@": {"id": "@I6@", "name": "Other Parent One", "sex": "M", "birth": "1961", "death": "", "parents": [], "families": []},
+            "@I7@": {"id": "@I7@", "name": "Other Parent Two", "sex": "F", "birth": "1963", "death": "", "parents": [], "families": []},
+            "@I8@": {"id": "@I8@", "name": "Other Child", "sex": "M", "birth": "2010", "death": "", "parents": ["@F2@"], "families": []},
+            "@I9@": {"id": "@I9@", "name": "Child's Spouse", "sex": "F", "birth": "2009", "death": "", "parents": [], "families": []},
+        }
+        self.families = {
+            "@F1@": {"spouses": ["@I1@", "@I2@"], "children": ["@I3@", "@I4@", "@I5@"]},
+            "@F2@": {"spouses": ["@I6@", "@I7@"], "children": ["@I8@"]},
+            "@F3@": {"spouses": ["@I1@", "@I6@"], "children": [], "married": True, "marriage_date": "1 JAN 1990", "divorced": True, "divorce_date": "1 JAN 2000"},
+            "@F4@": {"spouses": ["@I4@", "@I9@"], "children": []},
+        }
+        self.svg = render_tree.build_svg(self.people, self.families, "Test Tree", "Parent One")[0]
+
+    def test_birth_dates_sort_oldest_first_and_unknown_last(self):
+        keys = {pid: render_tree.birth_sort_key(person) for pid, person in self.people.items()}
+        self.assertLess(keys["@I4@"], keys["@I3@"])
+        self.assertLess(keys["@I3@"], keys["@I5@"])
+
+    def test_generated_svg_has_complete_people_connectors_and_sibling_order(self):
+        summary = render_tree.validate_svg(self.people, self.families, self.svg)
+        self.assertEqual(summary, {"people": 9, "relationships": 2, "sibling_groups": 1})
+        root = ET.fromstring(self.svg)
+        ns = {"svg": render_tree.SVG_NS}
+        x_by_id = {
+            node.get("data-person-ref"): float(node.get("x"))
+            for node in root.findall(".//svg:rect[@data-person-ref]", ns)
+        }
+        actual = sorted(self.families["@F1@"]["children"], key=x_by_id.__getitem__)
+        self.assertEqual(actual, ["@I4@", "@I3@", "@I5@"])  # oldest to youngest, unknown last
+        card_width = float(root.find(".//svg:rect[@data-person-ref='@I1@']", ns).get("width"))
+        parent_center = sum(x_by_id[pid] + card_width / 2 for pid in self.families["@F1@"]["spouses"]) / 2
+        child_centers = [x_by_id[pid] + card_width / 2 for pid in self.families["@F1@"]["children"]]
+        child_group_center = (min(child_centers) + max(child_centers)) / 2
+        self.assertLessEqual(abs(parent_center - child_group_center), 300)
+
+        groups = [
+            group for group in root.findall(".//svg:g[@data-family-ref]", ns)
+            if group.get("data-childless") != "true"
+        ]
+        lanes = {(group.get("data-parent-lane"), group.get("data-child-lane")) for group in groups}
+        self.assertEqual(len(lanes), 2)  # distinct families in one generation gap get distinct lanes
+
+    def test_person_cards_use_soft_sex_colors(self):
+        root = ET.fromstring(self.svg)
+        ns = {"svg": render_tree.SVG_NS}
+        cards = {node.get("data-person-ref"): node for node in root.findall(".//svg:rect[@data-person-ref]", ns)}
+        self.assertIn("sex-male", cards["@I1@"].get("class", ""))
+        self.assertIn("sex-female", cards["@I2@"].get("class", ""))
+        self.assertIn("sex-unspecified", cards["@I5@"].get("class", ""))
+
+    def test_married_couple_without_children_is_marked(self):
+        root = ET.fromstring(self.svg)
+        ns = {"svg": render_tree.SVG_NS}
+        group = root.find(".//svg:g[@data-family-ref='@F3@'][@data-childless='true']", ns)
+        self.assertIsNotNone(group)
+        labels = {
+            node.get("data-role"): "".join(node.itertext())
+            for node in root.findall(".//svg:text[@data-family-ref='@F3@']", ns)
+        }
+        self.assertIn("Married · 1 JAN 1990", labels["marriage-label"])
+        self.assertNotIn("childless-label", labels)
+        self.assertIsNotNone(group.find(".//svg:circle[@data-role='childless-marker']", ns))
+        self.assertIn("Divorced · 1 JAN 2000", labels["divorce-label"])
+
+    def test_gedcom_parser_records_marr_event(self):
+        gedcom = "0 @I1@ INDI\n1 NAME One /Person/\n0 @I2@ INDI\n1 NAME Two /Person/\n0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n1 MARR Y\n2 DATE 1 JAN 2000\n0 TRLR\n"
+        with TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "married.ged"
+            path.write_text(gedcom, encoding="utf-8")
+            _, families = render_tree.parse_gedcom(path)
+        self.assertTrue(families["@F1@"].get("married"))
+        self.assertEqual(families["@F1@"]["marriage_date"], "1 JAN 2000")
+
+    def test_couple_is_adjacent_while_siblings_keep_birth_order(self):
+        svg, *_ = render_tree.build_svg(self.people, self.families, "Test Tree", "Parent One")
+        root = ET.fromstring(svg)
+        ns = {"svg": render_tree.SVG_NS}
+        x_by_id = {
+            node.get("data-person-ref"): float(node.get("x"))
+            for node in root.findall(".//svg:rect[@data-person-ref]", ns)
+        }
+        y_by_id = {
+            node.get("data-person-ref"): float(node.get("y"))
+            for node in root.findall(".//svg:rect[@data-person-ref]", ns)
+        }
+        self.assertEqual(abs(x_by_id["@I4@"] - x_by_id["@I9@"]), 340)
+        for family_id, family in self.families.items():
+            spouses = family["spouses"]
+            if len(spouses) == 2 and y_by_id[spouses[0]] == y_by_id[spouses[1]]:
+                self.assertEqual(abs(x_by_id[spouses[0]] - x_by_id[spouses[1]]), 340, family_id)
+        sibling_order = sorted(self.families["@F1@"]["children"], key=x_by_id.__getitem__)
+        self.assertEqual(sibling_order, ["@I4@", "@I3@", "@I5@"])
+
+    def test_validation_rejects_missing_person_card(self):
+        damaged = self.svg.replace('<rect data-person-ref="@I4@"', '<rect data-person-ref="@I404@"', 1)
+        with self.assertRaisesRegex(ValueError, "person cards"):
+            render_tree.validate_svg(self.people, self.families, damaged)
+
+    def test_validation_rejects_broken_family_reference(self):
+        broken = {"@F1@": {"spouses": ["@I1@", "@I2@"], "children": ["@I404@"]}}
+        with self.assertRaisesRegex(ValueError, "references missing people"):
+            render_tree.validate_svg(self.people, broken, self.svg)
+
+    def test_validation_rejects_person_card_outside_canvas(self):
+        root = ET.fromstring(self.svg)
+        ns = {"svg": render_tree.SVG_NS}
+        card = next(node for node in root.findall(".//svg:rect[@data-person-ref]", ns) if node.get("data-person-ref") == "@I4@")
+        card.set("x", "-1")
+        damaged = ET.tostring(root, encoding="unicode")
+        with self.assertRaisesRegex(ValueError, "outside the SVG canvas"):
+            render_tree.validate_svg(self.people, self.families, damaged)
+
+    def test_validation_rejects_malformed_xml(self):
+        with self.assertRaisesRegex(ValueError, "not well-formed XML"):
+            render_tree.validate_svg(self.people, self.families, "<svg>")
+
+    def test_gedcom_validation_checks_reciprocal_family_links(self):
+        people = {key: dict(value) for key, value in self.people.items()}
+        people["@I1@"]["families"] = ["@F404@"]
+        with self.assertRaisesRegex(ValueError, "FAMS points to missing family @F404@"):
+            render_tree.validate_gedcom(people, self.families)
+
+    def test_gedcom_validation_accepts_consistent_family_links(self):
+        people = {key: dict(value) for key, value in self.people.items()}
+        people["@I1@"]["families"] = ["@F1@"]
+        people["@I2@"]["families"] = ["@F1@"]
+        people["@I3@"]["parents"] = ["@F1@"]
+        people["@I4@"]["parents"] = ["@F1@"]
+        people["@I5@"]["parents"] = ["@F1@"]
+        people["@I6@"]["families"] = ["@F2@"]
+        people["@I7@"]["families"] = ["@F2@"]
+        people["@I8@"]["parents"] = ["@F2@"]
+        people["@I4@"]["families"] = ["@F4@"]
+        people["@I9@"]["families"] = ["@F4@"]
+        summary = render_tree.validate_gedcom(people, self.families)
+        self.assertEqual(summary, {"people": 9, "families": 4, "relationships": 2, "warnings": []})
+
+    def test_chronology_validation_warns_on_death_before_birth_and_late_child_birth(self):
+        people = {key: dict(value) for key, value in self.people.items()}
+        people["@I3@"].update(birth="1 JAN 2012", death="1 JAN 2010")
+        people["@I1@"].update(birth="1960", death="1 JAN 2000")
+        warnings = render_tree.validate_gedcom(people, self.families)["warnings"]
+        self.assertTrue(any("death date before their birth date" in warning and "@I3@" in warning for warning in warnings))
+        self.assertTrue(any("born more than a year after" in warning and "@I1@" in warning for warning in warnings))
+
+    def test_chronology_validation_allows_posthumous_birth_within_a_year(self):
+        people = {key: dict(value) for key, value in self.people.items()}
+        people["@I1@"].update(birth="1960", death="1 JAN 2012")
+        people["@I3@"].update(birth="1 OCT 2012")
+        warnings = render_tree.validate_gedcom(people, self.families)["warnings"]
+        self.assertFalse(any("born more than a year after" in warning and "@I1@" in warning for warning in warnings))
+
+
+if __name__ == "__main__":
+    unittest.main()

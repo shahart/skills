@@ -1,0 +1,40 @@
+# Family tree SVG export
+
+Render a GEDCOM family tree as a large, zoomable SVG on your computer. The renderer includes GEDCOM checks, relationship connectors, chronological sibling ordering, adjacent spouse cards, extra space between couple groups, and layout that centers children under their parents where overlapping family relationships allow. Documented marriages with no listed children get a hollow marker at the union. Cards use soft sex-based colors.
+
+## Render a tree
+
+```bash
+python3 scripts/render_tree.py /path/to/tree.ged \
+  --output-dir ./family-tree-export \
+  --title "Family Tree"
+```
+
+To check GEDCOM references before rendering:
+
+```bash
+python3 scripts/render_tree.py /path/to/tree.ged --check-gedcom
+```
+
+The check also warns about a death date before a person's birth date and a child born more than a year after a recorded parent's death. Approximate or ranged dates are skipped, and a posthumous birth within a year is allowed.
+
+The output is `family-tree.svg` in the chosen output directory. See [the skill instructions](SKILL.md) for options and validation details.
+
+## Demo
+
+The [fictional GEDCOM sample](examples/demo-family.ged) contains 14 people across four generations. Its [rendered SVG](examples/demo-family.svg) shows marriage dates and places, divorced parents (with the divorce date), three children from the first marriage, Jamie's new wife and two children from the second marriage, and one grandchild.
+
+Recreate it with:
+
+```bash
+python3 scripts/render_tree.py examples/demo-family.ged \
+  --output-dir examples \
+  --title "The Morgan-Reed family" \
+  --root-name "Alex Morgan"
+```
+
+## Browser-based alternative
+
+[Topola Genealogy Viewer](https://pewu.github.io/topola-viewer/) is an interactive GEDCOM viewer that can export charts to PDF, PNG, or SVG. Its [project README](https://github.com/PeWu/topola-viewer#readme) says it supports loading a GEDCOM from a local file and that files do not leave your computer. Open the viewer, choose its **Load from file** option, select your GEDCOM, then use its export or print controls.
+
+Topola is a convenient option when you want to explore the tree and export a chart in the browser. This project provides a local Python renderer with validation and layout tailored to its output.
