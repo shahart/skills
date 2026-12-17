@@ -5,6 +5,8 @@ from itertools import permutations
 
 from gedcom import birth_sort_key, clean, resolve_root_person
 
+MAX_BLOCKS_FOR_EXHAUSTIVE_ALIGNMENT = 24
+
 
 def compute_layout(people: dict[str, dict], families: dict[str, dict], root_name: str | None):
     # Center around a requested person where possible, else the most-connected person.
@@ -60,6 +62,7 @@ def compute_layout(people: dict[str, dict], families: dict[str, dict], root_name
                             changed = True
         if not changed:
             break
+
     for pid in people:
         generation.setdefault(pid, 0)
 
@@ -243,7 +246,14 @@ def compute_layout(people: dict[str, dict], families: dict[str, dict], root_name
         if len(ordered_blocks) == len(blocks):
             layers[g] = [pid for block_id in ordered_blocks for pid in block_members[block_id]]
         else:
-            layers[g] = base_order
+            # Conflicting sibling-order constraints can create a cycle in the
+            # block precedence graph. Keep every block in a stable source
+            # order so later coordinate passes use a complete row mapping.
+            ordered_blocks = sorted(
+                range(len(blocks)),
+                key=lambda block_id: min(base_rank[pid] for pid in blocks[block_id]),
+            )
+            layers[g] = [pid for block_id in ordered_blocks for pid in block_members[block_id]]
         generation_layout[g] = {
             "blocks": blocks,
             "child_groups": child_groups,
@@ -393,7 +403,7 @@ def compute_layout(people: dict[str, dict], families: dict[str, dict], root_name
 
     def family_alignment_cost(level: int, candidate_order: list[int]) -> tuple[float, float, float, float]:
         candidate_width = block_order_width(level, candidate_order)
-        widths = {row_level: row_width(row_level) for row_level in levels}
+        widths = base_row_widths.copy()
         widths[level] = candidate_width
         canvas_width = max(widths.values())
         centers = {
@@ -437,11 +447,17 @@ def compute_layout(people: dict[str, dict], families: dict[str, dict], root_name
         )
 
     # Minimize the actual parent/child center offsets by moving whole spouse
-    # and sibling blocks, subject to the sibling-order precedence graph.
+    # and sibling blocks, subject to the sibling-order precedence graph. The
+    # insertion search is quadratic in the number of blocks and each candidate
+    # scores the full tree, so leave very wide rows in the already-computed
+    # barycentric order instead of making large GEDCOMs appear hung.
+    base_row_widths = {level: row_width(level) for level in levels}
     for _ in range(20):
         changed = False
         for level in levels:
             order = list(generation_layout[level]["ordered_blocks"])
+            if len(order) > MAX_BLOCKS_FOR_EXHAUSTIVE_ALIGNMENT:
+                continue
             best_order = order
             best_cost = family_alignment_cost(level, order)
             for source_index, block_id in enumerate(order):

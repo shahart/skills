@@ -74,7 +74,7 @@ def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, ro
     # childlessness is conveyed visually without making a real-world claim.
     for family_id, family in families.items():
         spouse_ids = [pid for pid in family["spouses"] if pid in positions]
-        if len(spouse_ids) < 2 or family["children"] or not family.get("married"):
+        if len(spouse_ids) < 2 or family["children"] or family.get("excluded_children") or family.get("excluded_spouse") or not family.get("married"):
             continue
         spouse_rows = {positions[pid][1] for pid in spouse_ids}
         if len(spouse_rows) != 1:
@@ -91,7 +91,7 @@ def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, ro
         append_connector_path(
             f'M {min(spouse_centers)} {lane_y} H {max(spouse_centers)}',
             "spouse-bar",
-            connector_class="divorced-union" if family.get("divorced") else "",
+            connector_class="divorced-union" if family.get("divorced") and not family.get("excluded_spouse") else "",
         )
         marriage_details = [value for value in (family.get("marriage_date", ""), family.get("marriage_place", "")) if value]
         marriage_label = "Married" + (" · " + " · ".join(marriage_details) if marriage_details else "")
@@ -100,7 +100,7 @@ def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, ro
                 f'<text class="family-event-label" data-role="{role}" data-family-ref="{html.escape(family_id, quote=True)}" '
                 f'x="{union_center + 9}" y="{lane_y + 15}" text-anchor="start">{html.escape(label)}</text>'
             )
-        if family.get("divorced"):
+        if family.get("divorced") and not family.get("excluded_spouse"):
             divorce_date = family.get("divorce_date", "")
             label = "Divorced" + (f" · {divorce_date}" if divorce_date else "")
             out.append(
@@ -134,15 +134,15 @@ def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, ro
             append_connector_path(
                 f'M {min(route["parent_centers"])} {parent_lane_y} H {max(route["parent_centers"])}',
                 "spouse-bar",
-                connector_class="divorced-union" if families[family_id].get("divorced") else "",
+                connector_class="divorced-union" if families[family_id].get("divorced") and not families[family_id].get("excluded_spouse") else "",
             )
             family = families[family_id]
             labels: list[str] = []
             marriage_date = family.get("marriage_date", "")
             marriage_place = family.get("marriage_place", "")
-            if marriage_date or marriage_place:
+            if (marriage_date or marriage_place) and not family.get("excluded_spouse"):
                 labels.append("Married · " + " · ".join(value for value in (marriage_date, marriage_place) if value))
-            if family.get("divorced"):
+            if family.get("divorced") and not family.get("excluded_spouse"):
                 divorce_date = family.get("divorce_date", "")
                 labels.append("Divorced" + (f" · {divorce_date}" if divorce_date else ""))
             label_line = 0
@@ -251,6 +251,7 @@ def validate_svg(people: dict[str, dict], families: dict[str, dict], svg_text: s
         family_id
         for family_id, family in families.items()
         if len(family["spouses"]) >= 2 and not family["children"] and family.get("married")
+        and not family.get("excluded_children") and not family.get("excluded_spouse")
     }
     if len(childless_refs) != len(set(childless_refs)) or set(childless_refs) != expected_childless:
         raise ValueError("SVG childless-marriage markers do not match documented childless marriages")

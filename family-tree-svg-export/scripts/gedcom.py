@@ -215,6 +215,36 @@ def resolve_root_person(people: dict[str, dict], root_name: str | None) -> str |
     )
 
 
+def exclude_people(people: dict[str, dict], families: dict[str, dict], names: list[str]):
+    """Remove named individual cards while retaining their other relatives."""
+    excluded = set()
+    for requested in names:
+        query = clean(requested).replace(" ", "").casefold()
+        exact = [pid for pid, person in people.items() if clean(person["name"]).replace(" ", "").casefold() == query]
+        matches = exact or [
+            pid for pid, person in people.items()
+            if query in clean(person["name"]).replace(" ", "").casefold()
+        ]
+        if not matches:
+            raise ValueError(f"no person matches --exclude-person {requested!r}")
+        if len(matches) > 1:
+            labels = ", ".join(f'{people[pid]["name"]} ({pid})' for pid in matches)
+            raise ValueError(f"--exclude-person {requested!r} is ambiguous: {labels}; use a more specific name")
+        excluded.add(matches[0])
+
+    remaining_people = {pid: person for pid, person in people.items() if pid not in excluded}
+    remaining_families = {}
+    for family_id, original in families.items():
+        family = {**original}
+        family["spouses"] = [pid for pid in original["spouses"] if pid in remaining_people]
+        family["children"] = [pid for pid in original["children"] if pid in remaining_people]
+        family["excluded_children"] = any(pid in excluded for pid in original["children"])
+        family["excluded_spouse"] = any(pid in excluded for pid in original["spouses"])
+        if family["spouses"] or family["children"]:
+            remaining_families[family_id] = family
+    return remaining_people, remaining_families
+
+
 def available_branches(people: dict[str, dict], families: dict[str, dict], root_id: str) -> list[tuple[str, str]]:
     branches = []
     parent_families = [

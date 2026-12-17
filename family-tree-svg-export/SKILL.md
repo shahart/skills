@@ -24,6 +24,8 @@ Use this skill when someone wants a large, shareable image of a family tree stor
 
    To make a smaller tree, use `--root-name "Person Name" --list-branches` to list that person's parent-side ancestor branches, sibling family, individual child descendant branches, and spouse-ancestor branches. Pass one or more listed selectors with repeatable `--include-branch`; `--include-branch all` combines them. A spouse attached to a selected branch is included to complete the family connection, but their parents and siblings are not expanded unless that person is the root's spouse and their spouse-ancestor branch is selected. Duplicate GEDCOM family records for the same couple are merged in the selected view: children are preserved and metadata comes from the latest non-divorced union, avoiding stale event labels on a current marriage.
 
+   Hide a person without removing their other relatives using repeatable `--exclude-person "Full Name"`. A unique name fragment is accepted; ambiguous fragments produce an error. Remaining spouses and children stay connected where the GEDCOM records allow it. Excluding a child does not falsely mark their parents as a childless married couple.
+
 ## Validation
 
 Validate a downloaded GEDCOM before rendering with:

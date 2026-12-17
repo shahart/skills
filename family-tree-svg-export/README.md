@@ -40,6 +40,12 @@ The list includes each direct ancestor side, the sibling family, each child desc
 
 If the selected branch contains duplicate GEDCOM family records for the same couple, the output combines their children under the latest non-divorced union record so an earlier divorce event does not label the current union.
 
+Hide specific people while keeping their relatives with repeatable `--exclude-person`. Use a full name or a unique name fragment; ambiguous fragments are rejected. Excluding one parent keeps the other parent and children, with connectors updated:
+
+```bash
+python3 scripts/render_tree.py tree.ged --exclude-person "Full Name" --output-dir ./family-tree-export
+```
+
 ## Demo
 
 The [fictional GEDCOM sample](examples/demo-family.ged) contains 14 people across four generations. Its [rendered SVG](examples/family-tree.svg) shows marriage dates and places, divorced parents (with the divorce date), three children from the first marriage, Jamie's new wife and two children from the second marriage, and one grandchild.

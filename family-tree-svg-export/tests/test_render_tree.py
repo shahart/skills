@@ -66,6 +66,43 @@ class FamilyTreeSvgTests(unittest.TestCase):
         self.assertIn("sex-female", cards["@I2@"].get("class", ""))
         self.assertIn("sex-unspecified", cards["@I5@"].get("class", ""))
 
+    def test_excluding_one_parent_keeps_children_and_other_parent(self):
+        people, families = render_tree.exclude_people(self.people, self.families, ["Parent One"])
+        self.assertNotIn("@I1@", people)
+        self.assertEqual(families["@F1@"]["spouses"], ["@I2@"])
+        self.assertEqual(families["@F1@"]["children"], ["@I3@", "@I4@", "@I5@"])
+        svg, *_ = render_tree.build_svg(people, families, "Filtered", None)
+        summary = render_tree.validate_svg(people, families, svg)
+        self.assertEqual(summary["people"], 8)
+
+    def test_excluding_child_does_not_mark_union_as_childless(self):
+        people, families = render_tree.exclude_people(self.people, self.families, ["Young Child"])
+        self.assertTrue(families["@F1@"].get("excluded_children"))
+        svg, *_ = render_tree.build_svg(people, families, "Filtered", None)
+        root = ET.fromstring(svg)
+        ns = {"svg": render_tree.SVG_NS}
+        self.assertIsNone(root.find(".//svg:g[@data-family-ref='@F1@'][@data-childless='true']", ns))
+        render_tree.validate_svg(people, families, svg)
+
+    def test_excluding_spouse_hides_marriage_and_divorce_details(self):
+        families = {family_id: dict(family) for family_id, family in self.families.items()}
+        families["@F1@"].update({"married": True, "marriage_date": "1 JAN 2007", "divorced": True, "divorce_date": "1 JAN 2021"})
+        people, families = render_tree.exclude_people(self.people, families, ["Parent One"])
+        svg, *_ = render_tree.build_svg(people, families, "Filtered", None)
+        root = ET.fromstring(svg)
+        ns = {"svg": render_tree.SVG_NS}
+        labels = ["".join(node.itertext()) for node in root.findall(".//svg:text[@data-family-ref='@F1@']", ns)]
+        self.assertFalse(any("Married" in label or "Divorced" in label for label in labels))
+        group = root.find(".//svg:g[@data-family-ref='@F1@']", ns)
+        self.assertIsNotNone(group)
+        for path in group.findall("svg:path[@data-role='spouse-bar']", ns):
+            self.assertNotIn("divorced-union", path.get("class", ""))
+        render_tree.validate_svg(people, families, svg)
+
+    def test_excluding_ambiguous_name_fragment_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            render_tree.exclude_people(self.people, self.families, ["Child"])
+
     def test_married_couple_without_children_is_marked(self):
         root = ET.fromstring(self.svg)
         ns = {"svg": render_tree.SVG_NS}
@@ -108,6 +145,15 @@ class FamilyTreeSvgTests(unittest.TestCase):
                 self.assertEqual(abs(x_by_id[spouses[0]] - x_by_id[spouses[1]]), 340, family_id)
         sibling_order = sorted(self.families["@F1@"]["children"], key=x_by_id.__getitem__)
         self.assertEqual(sibling_order, ["@I4@", "@I3@", "@I5@"])
+
+    def test_wide_generation_renders_without_exhaustive_alignment_search(self):
+        people = {
+            f"@I{index}@": {"id": f"@I{index}@", "name": f"Person {index}", "sex": "", "birth": "", "death": "", "parents": [], "families": []}
+            for index in range(30)
+        }
+        svg, count, *_ = render_tree.build_svg(people, {}, "Wide Tree", None)
+        self.assertEqual(count, 30)
+        self.assertEqual(render_tree.validate_svg(people, {}, svg)["people"], 30)
 
     def test_validation_rejects_missing_person_card(self):
         damaged = self.svg.replace('<rect data-person-ref="@I4@"', '<rect data-person-ref="@I404@"', 1)

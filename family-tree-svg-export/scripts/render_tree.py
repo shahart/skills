@@ -10,6 +10,7 @@ from constants import DEFAULT_OUT, SEX_COLORS, SVG_NAMESPACES, SVG_NS, UNSPECIFI
 from gedcom import (
     available_branches,
     birth_sort_key,
+    exclude_people,
     include_family_branches,
     parse_gedcom,
     parse_exact_gedcom_date,
@@ -29,6 +30,7 @@ def main():
     parser.add_argument("--check-gedcom", action="store_true", help="validate GEDCOM family references without rendering")
     parser.add_argument("--list-branches", action="store_true", help="list branch choices for --root-name without rendering")
     parser.add_argument("--include-branch", action="append", help="include a selector from --list-branches; may be repeated")
+    parser.add_argument("--exclude-person", action="append", default=[], metavar="NAME", help="hide one person by full name or unique name fragment; may be repeated")
     args = parser.parse_args()
     source = args.gedcom
     if source is None:
@@ -65,6 +67,14 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
         print(f"Selected branches: {len(people)} people, {len(families)} family records.")
+    if args.exclude_person:
+        try:
+            people, families = exclude_people(people, families, args.exclude_person)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"Excluded {len(args.exclude_person)} person selector(s); {len(people)} people remain.")
+        if not people:
+            parser.error("--exclude-person removed every person")
     svg, count, family_count, low, high = build_svg(people, families, args.title, args.root_name)
     validation = validate_svg(people, families, svg)
     args.output_dir.mkdir(parents=True, exist_ok=True)
