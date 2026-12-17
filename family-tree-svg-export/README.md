@@ -46,6 +46,8 @@ Hide specific people while keeping their relatives with repeatable `--exclude-pe
 python3 scripts/render_tree.py tree.ged --exclude-person "Full Name" --output-dir ./family-tree-export
 ```
 
+For a GEDCOM with inconsistent family layout, `--omit-conflicting-families` retries rendering after omitting family records that fail generation-row or sibling-order validation. Every person remains in the SVG, but omitted family links and event labels are absent; the command reports each omitted family. Use this to inspect the rest of a tree while correcting its source data.
+
 ## Demo
 
 The [fictional GEDCOM sample](examples/demo-family.ged) contains 14 people across four generations. Its [rendered SVG](examples/family-tree.svg) shows marriage dates and places, divorced parents (with the divorce date), three children from the first marriage, Jamie's new wife and two children from the second marriage, and one grandchild.
