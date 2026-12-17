@@ -26,6 +26,8 @@ Use this skill when someone wants a large, shareable image of a family tree stor
 
    Hide a person without removing their other relatives using repeatable `--exclude-person "Full Name"`. A unique name fragment is accepted; ambiguous fragments produce an error. Remaining spouses and children stay connected where the GEDCOM records allow it. Excluding a child does not falsely mark their parents as a childless married couple.
 
+   If family layout validation fails, `--omit-conflicting-families` can make a review SVG. It omits family records that fail generation-row, sibling-order, or connector checks, keeps every person card, and reports the omitted family IDs. This temporary view has missing connectors and event labels for those records; fix the source GEDCOM before treating it as a complete chart.
+
 ## Validation
 
 Validate a downloaded GEDCOM before rendering with:

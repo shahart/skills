@@ -1,6 +1,7 @@
 import sys
 import unittest
 import xml.etree.ElementTree as ET
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -154,6 +155,28 @@ class FamilyTreeSvgTests(unittest.TestCase):
         svg, count, *_ = render_tree.build_svg(people, {}, "Wide Tree", None)
         self.assertEqual(count, 30)
         self.assertEqual(render_tree.validate_svg(people, {}, svg)["people"], 30)
+
+    def test_optional_conflicting_family_omission_retries_validation(self):
+        families = {"@F1@": {}, "@F2@": {}}
+
+        def fake_build(people, active_families, title, root_name):
+            return "<svg/>", len(people), len(active_families), 0, 0
+
+        def fake_validate(people, active_families, svg):
+            if "@F1@" in active_families:
+                raise ValueError("family @F1@ cannot be laid out: parents and children split")
+            return {"people": len(people), "relationships": 0, "sibling_groups": 0}
+
+        with patch.object(render_tree, "build_svg", side_effect=fake_build), patch.object(
+            render_tree, "validate_svg", side_effect=fake_validate
+        ):
+            result, validation, active, omitted = render_tree.build_validated_svg(
+                {"@I1@": {"name": "One"}}, families, "Test", None, True
+            )
+        self.assertEqual(set(active), {"@F2@"})
+        self.assertEqual(omitted, ["@F1@"])
+        self.assertEqual(result[1], 1)
+        self.assertEqual(validation["people"], 1)
 
     def test_validation_rejects_missing_person_card(self):
         damaged = self.svg.replace('<rect data-person-ref="@I4@"', '<rect data-person-ref="@I404@"', 1)
