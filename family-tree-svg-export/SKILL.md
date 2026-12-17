@@ -22,6 +22,8 @@ Use this skill when someone wants a large, shareable image of a family tree stor
 
    The GEDCOM path is optional: if omitted, the script uses the newest `.ged` file in `~/Downloads`. `--root-name` is optional; when omitted or unmatched, the renderer centers generations around the most-connected person. Siblings with birth dates are ordered oldest to youngest; unknown dates follow known dates. Spouses stay adjacent, couple groups have extra horizontal space, and the layout centers each child group under its parents where overlapping family relationships allow. A family with a recorded `MARR` event and no `CHIL` records gets a hollow marker at the union. This marker reflects the GEDCOM record, which may omit children. The output is `family-tree.svg` in the chosen output folder. The SVG is vector-based, supports Hebrew text, and can be zoomed or sent to a large-format printer.
 
+   To make a smaller tree, use `--root-name "Person Name" --list-branches` to list that person's parent-side ancestor branches, sibling family, individual child descendant branches, and spouse-ancestor branches. Pass one or more listed selectors with repeatable `--include-branch`; `--include-branch all` combines them. A spouse attached to a selected branch is included to complete the family connection, but their parents and siblings are not expanded unless that person is the root's spouse and their spouse-ancestor branch is selected. Duplicate GEDCOM family records for the same couple are merged in the selected view: children are preserved and metadata comes from the latest non-divorced union, avoiding stale event labels on a current marriage.
+
 ## Validation
 
 Validate a downloaded GEDCOM before rendering with:

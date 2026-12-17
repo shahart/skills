@@ -168,6 +168,51 @@ class FamilyTreeSvgTests(unittest.TestCase):
         warnings = render_tree.validate_gedcom(people, self.families)["warnings"]
         self.assertFalse(any("born more than a year after" in warning and "@I1@" in warning for warning in warnings))
 
+    def test_branch_selection_keeps_attached_in_law_but_not_their_kin(self):
+        people = {}
+        for person_id, name in (
+            ("@R@", "Root"), ("@F@", "Father"), ("@M@", "Mother"), ("@S@", "Sibling"),
+            ("@GF@", "Grandfather"), ("@GM@", "Grandmother"), ("@W@", "Wife"),
+            ("@WF@", "Wife Father"), ("@WM@", "Wife Mother"), ("@C@", "Child"),
+            ("@X@", "Child Spouse"), ("@XP@", "In-law Father"), ("@XM@", "In-law Mother"),
+            ("@XS@", "In-law Sibling"), ("@SS@", "Sibling Spouse"), ("@N@", "Niece"),
+        ):
+            people[person_id] = {
+                "id": person_id, "name": name, "sex": "", "birth": "", "death": "",
+                "parents": [], "families": [],
+            }
+        families = {
+            "@F1@": {"spouses": ["@F@", "@M@"], "children": ["@R@", "@S@"]},
+            "@F2@": {"spouses": ["@GF@", "@GM@"], "children": ["@F@"]},
+            "@F3@": {"spouses": ["@WF@", "@WM@"], "children": ["@W@"]},
+            "@F4@": {"spouses": ["@R@", "@W@"], "children": ["@C@"]},
+            "@F5@": {"spouses": ["@S@", "@SS@"], "children": ["@N@"]},
+            "@F6@": {"spouses": ["@C@", "@X@"], "children": []},
+            "@F7@": {"spouses": ["@XP@", "@XM@"], "children": ["@X@", "@XS@"]},
+        }
+        selected_people, selected_families = render_tree.include_family_branches(people, families, "@R@", ["all"])
+        self.assertEqual(set(selected_people), {"@R@", "@F@", "@M@", "@S@", "@GF@", "@GM@", "@W@", "@WF@", "@WM@", "@C@", "@X@", "@SS@", "@N@"})
+        self.assertNotIn("@XP@", selected_people)
+        self.assertNotIn("@XM@", selected_people)
+        self.assertNotIn("@XS@", selected_people)
+        self.assertNotIn("@F7@", selected_families)
+
+    def test_branch_selection_merges_duplicate_unions_and_uses_current_marriage(self):
+        families = {key: dict(value) for key, value in self.families.items()}
+        families["@F4@"].update(married=True, marriage_date="2023", divorced=False)
+        families["@F5@"] = {
+            "spouses": ["@I4@", "@I9@"], "children": ["@I8@"],
+            "married": True, "marriage_date": "2007", "divorced": True, "divorce_date": "2021",
+        }
+        selected_people, selected_families = render_tree.include_family_branches(
+            self.people, families, "@I1@", ["descendant:@I4@"]
+        )
+        unions = [family for family in selected_families.values() if set(family["spouses"]) == {"@I4@", "@I9@"}]
+        self.assertEqual(len(unions), 1)
+        self.assertEqual(unions[0]["marriage_date"], "2023")
+        self.assertFalse(unions[0]["divorced"])
+        self.assertEqual(unions[0]["children"], ["@I8@"])
+
 
 if __name__ == "__main__":
     unittest.main()

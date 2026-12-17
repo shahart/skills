@@ -20,9 +20,29 @@ The check also warns about a death date before a person's birth date and a child
 
 The output is `family-tree.svg` in the chosen output directory. See [the skill instructions](SKILL.md) for options and validation details.
 
+## Select branches
+
+List branch selectors for a person in the fictional demo GEDCOM, then combine any selectors to render only those branches:
+
+```bash
+python3 scripts/render_tree.py examples/demo-family.ged \
+  --root-name "Alex Morgan" \
+  --list-branches
+
+python3 scripts/render_tree.py examples/demo-family.ged \
+  --root-name "Alex Morgan" \
+  --include-branch ancestor:@I2@ \
+  --include-branch descendant:@I7@ \
+  --output-dir ./family-tree-export
+```
+
+The list includes each direct ancestor side, the sibling family, each child descendant branch, and each root spouse's ancestor branch. `all` combines them. Spouses attached to a selected branch are included, but their parents and siblings are not expanded unless they are the root's spouse and that spouse-ancestor branch is selected. For example, selecting Taylor Morgan's branch includes Robin Clark as Taylor's spouse, without expanding Robin's parents or siblings.
+
+If the selected branch contains duplicate GEDCOM family records for the same couple, the output combines their children under the latest non-divorced union record so an earlier divorce event does not label the current union.
+
 ## Demo
 
-The [fictional GEDCOM sample](examples/demo-family.ged) contains 14 people across four generations. Its [rendered SVG](examples/demo-family.svg) shows marriage dates and places, divorced parents (with the divorce date), three children from the first marriage, Jamie's new wife and two children from the second marriage, and one grandchild.
+The [fictional GEDCOM sample](examples/demo-family.ged) contains 14 people across four generations. Its [rendered SVG](examples/family-tree.svg) shows marriage dates and places, divorced parents (with the divorce date), three children from the first marriage, Jamie's new wife and two children from the second marriage, and one grandchild.
 
 Recreate it with:
 
