@@ -4,6 +4,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Optional local demo GEDCOMs: they are gitignored, so CI may not have them.
+UNCLE_NIECE_GED = ROOT / "examples" / "uncle-niece-marriage.ged"
+CROSS_ROW_GED = ROOT / "examples" / "demo-cameron-marries-alex.ged"
 
 
 def run_node(code: str) -> subprocess.CompletedProcess:
@@ -49,6 +52,7 @@ console.log(JSON.stringify({
         self.assertEqual([data["peopleCount"], data["familyCount"], data["minLevel"], data["maxLevel"]], [14, 5, -1, 2])
         self.assertTrue(data["hasSvg"])
 
+    @unittest.skipUnless(UNCLE_NIECE_GED.exists(), "optional fixture examples/uncle-niece-marriage.ged is not checked in")
     def test_web_renderer_omit_conflicting_families(self):
         code = r"""
 const fs=require('fs');
@@ -67,6 +71,7 @@ console.log(JSON.stringify({validation: res.validation, omitted: res.omitted, fa
         self.assertEqual(data["familyCount"], 3)
         self.assertGreaterEqual(data["validation"]["relationships"], 2)
 
+    @unittest.skipUnless(CROSS_ROW_GED.exists(), "optional fixture examples/demo-cameron-marries-alex.ged is not checked in")
     def test_web_renderer_cross_row_childless_marriage_errors_like_cli(self):
         code = r"""
 const fs=require('fs');

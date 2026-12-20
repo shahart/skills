@@ -41,7 +41,7 @@
       </div>
       <div>
         <label for="root">Root name (optional)</label>
-        <input id="root" type="text" placeholder="Exact person name">
+        <input id="root" type="text" placeholder="Person name (spaces ignored)">
       </div>
       <div>
         <button id="renderBtn">Render SVG</button>
@@ -64,6 +64,11 @@
   <div class="panel"><div id="status" class="meta">Choose a GEDCOM file, then click Render SVG.</div></div>
   <div id="output" class="panel"><span class="meta">SVG preview will appear here.</span></div>
 
+  <script src="./js/core.js"></script>
+  <script src="./js/gedcom.js"></script>
+  <script src="./js/layout.js"></script>
+  <script src="./js/svg_renderer.js"></script>
+  <script src="./js/ui.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
