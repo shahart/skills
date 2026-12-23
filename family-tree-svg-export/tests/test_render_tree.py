@@ -159,10 +159,10 @@ class FamilyTreeSvgTests(unittest.TestCase):
     def test_optional_conflicting_family_omission_retries_validation(self):
         families = {"@F1@": {}, "@F2@": {}}
 
-        def fake_build(people, active_families, title, root_name):
+        def fake_build(people, active_families, title, root_name, omit_cross_row_marriages=False):
             return "<svg/>", len(people), len(active_families), 0, 0
 
-        def fake_validate(people, active_families, svg):
+        def fake_validate(people, active_families, svg, omit_cross_row_marriages=False):
             if "@F1@" in active_families:
                 raise ValueError("family @F1@ cannot be laid out: parents and children split")
             return {"people": len(people), "relationships": 0, "sibling_groups": 0}

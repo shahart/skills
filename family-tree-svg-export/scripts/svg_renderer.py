@@ -11,7 +11,7 @@ from gedcom import birth_sort_key
 from layout import compute_layout
 
 
-def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, root_name: str | None) -> str:
+def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, root_name: str | None, omit_cross_row_marriages: bool = False) -> str:
     positions, layers, levels, box_w, box_h, gap_y, margin_x, margin_y, title_h, width, height = compute_layout(people, families, root_name)
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width / 96:.2f}in" height="{height / 96:.2f}in" viewBox="0 0 {width} {height}">',
@@ -27,10 +27,29 @@ def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, ro
         x = legend_x + index * 150
         out.append(f'<rect x="{x}" y="111" width="20" height="20" rx="5" class="sex-{card_class}" stroke="#344c68" stroke-width="1.5"/>')
         out.append(f'<text class="legend" x="{x+137}" y="127" text-anchor="end" direction="ltr">{label}</text>')
+    def generation_label(g: int) -> str:
+        if g == 0:
+            return "Home generation"
+        n = abs(g)
+        if g > 0:
+            if n == 1:
+                name = "Children"
+            elif n == 2:
+                name = "Grandchildren"
+            else:
+                name = "Great-" * (n - 2) + "grandchildren"
+        else:
+            if n == 1:
+                name = "Parents"
+            elif n == 2:
+                name = "Grandparents"
+            else:
+                name = "Great-" * (n - 2) + "grandparents"
+        return f"{name} · {n}"
+
     for row, g in enumerate(levels):
         y = margin_y + title_h + row * (box_h + gap_y)
-        label = "Ancestors" if g < 0 else ("Descendants" if g > 0 else "Home generation")
-        out.append(f'<text class="gen" x="{margin_x}" y="{y-17}">{html.escape(label)} · {abs(g)}</text>')
+        out.append(f'<text class="gen" x="{margin_x}" y="{y-17}">{html.escape(generation_label(g))}</text>')
 
     # Give each family in a generation gap its own routing lanes. This keeps
     # overlapping buses from looking like one long, incorrect parent-child link.
@@ -78,6 +97,8 @@ def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, ro
             continue
         spouse_rows = {positions[pid][1] for pid in spouse_ids}
         if len(spouse_rows) != 1:
+            if omit_cross_row_marriages:
+                print(f"Warning: omitted cross-row marriage markers for family {family_id}; spouses are on different generation rows.")
             continue
         spouse_y = positions[spouse_ids[0]][1]
         spouse_centers = [positions[pid][0] + box_w / 2 for pid in spouse_ids]
@@ -194,7 +215,7 @@ def build_svg(people: dict[str, dict], families: dict[str, dict], title: str, ro
     return "\n".join(out), len(people), len(families), min(levels), max(levels)
 
 
-def validate_svg(people: dict[str, dict], families: dict[str, dict], svg_text: str) -> dict[str, int]:
+def validate_svg(people: dict[str, dict], families: dict[str, dict], svg_text: str, omit_cross_row_marriages: bool = False) -> dict[str, int]:
     """Validate generated SVG structure, person coverage, relationships, bounds, and sibling order."""
     try:
         root = ET.fromstring(svg_text)
@@ -247,11 +268,20 @@ def validate_svg(people: dict[str, dict], families: dict[str, dict], svg_text: s
     connector_refs = [group.get("data-family-ref", "") for group in connector_groups]
     childless_groups = root.findall(".//svg:g[@data-family-ref][@data-childless='true']", SVG_NAMESPACES)
     childless_refs = [group.get("data-family-ref", "") for group in childless_groups]
+    def childless_marker_expected(family_id: str, family: dict) -> bool:
+        if len(family["spouses"]) < 2 or family["children"] or not family.get("married"):
+            return False
+        if family.get("excluded_children") or family.get("excluded_spouse"):
+            return False
+        if not omit_cross_row_marriages:
+            return True
+        spouse_rows = {positions[spouse][1] for spouse in family["spouses"] if spouse in positions}
+        return len(spouse_rows) == 1
+
     expected_childless = {
         family_id
         for family_id, family in families.items()
-        if len(family["spouses"]) >= 2 and not family["children"] and family.get("married")
-        and not family.get("excluded_children") and not family.get("excluded_spouse")
+        if childless_marker_expected(family_id, family)
     }
     if len(childless_refs) != len(set(childless_refs)) or set(childless_refs) != expected_childless:
         raise ValueError("SVG childless-marriage markers do not match documented childless marriages")

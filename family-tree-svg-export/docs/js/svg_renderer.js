@@ -13,7 +13,22 @@
     const legend=[["M","Male"],["F","Female"],["","Unspecified"]];
     const legendX = width/2 - 225;
     for (let i=0;i<legend.length;i++){ const [sex,label]=legend[i]; const cardClass=(SEX_COLORS[sex]||["unspecified"])[0]; const x=legendX+i*150; out.push(`<rect x="${x}" y="111" width="20" height="20" rx="5" class="sex-${cardClass}" stroke="#344c68" stroke-width="1.5"/>`); out.push(`<text class="legend" x="${x+137}" y="127" text-anchor="end" direction="ltr">${label}</text>`); }
-    for (let row=0; row<levels.length; row++){ const g=levels[row]; const y=marginY + titleH + row*(boxH+gapY); const label = g<0?"Ancestors":(g>0?"Descendants":"Home generation"); out.push(`<text class="gen" x="${marginX}" y="${y-17}">${esc(label)} · ${Math.abs(g)}</text>`); }
+    const generationLabel = (g) => {
+      if (g === 0) return "Home generation";
+      const n = Math.abs(g);
+      let name;
+      if (g > 0) {
+        if (n === 1) name = "Children";
+        else if (n === 2) name = "Grandchildren";
+        else name = "Great-".repeat(n - 2) + "grandchildren";
+      } else {
+        if (n === 1) name = "Parents";
+        else if (n === 2) name = "Grandparents";
+        else name = "Great-".repeat(n - 2) + "grandparents";
+      }
+      return `${name} · ${n}`;
+    };
+    for (let row=0; row<levels.length; row++){ const g=levels[row]; const y=marginY + titleH + row*(boxH+gapY); out.push(`<text class="gen" x="${marginX}" y="${y-17}">${esc(generationLabel(g))}</text>`); }
   }
 
   function appendConnector(out, pathData, role, personRef, connectorClass) {

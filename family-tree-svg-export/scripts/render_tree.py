@@ -22,14 +22,14 @@ from gedcom import (
 from svg_renderer import build_svg, validate_svg
 
 
-def build_validated_svg(people, families, title, root_name, omit_conflicting_families=False):
-    """Build and validate an SVG, optionally dropping families with row conflicts."""
+def build_validated_svg(people, families, title, root_name, omit_conflicting_families=False, omit_cross_row_marriages=False):
+    """Build and validate an SVG, optionally dropping families with row/render conflicts."""
     active_families = dict(families)
     omitted = []
     while True:
-        result = build_svg(people, active_families, title, root_name)
+        result = build_svg(people, active_families, title, root_name, omit_cross_row_marriages=omit_cross_row_marriages)
         try:
-            validation = validate_svg(people, active_families, result[0])
+            validation = validate_svg(people, active_families, result[0], omit_cross_row_marriages=omit_cross_row_marriages)
             return result, validation, active_families, omitted
         except ValueError as exc:
             message = str(exc)
@@ -57,6 +57,7 @@ def main():
     parser.add_argument("--include-branch", action="append", help="include a selector from --list-branches; may be repeated")
     parser.add_argument("--exclude-person", action="append", default=[], metavar="NAME", help="hide one person by full name or unique name fragment; may be repeated")
     parser.add_argument("--omit-conflicting-families", action="store_true", help="temporarily omit family records failing generation or sibling-order validation; keep all people visible")
+    # parser.add_argument("--omit-cross-row-marriages", action="store_true", help="temporarily omit marriage/divorce markers for spouse pairs laid out on different generation rows; keep the people and other links visible")
     args = parser.parse_args()
     source = args.gedcom
     if source is None:
@@ -103,7 +104,7 @@ def main():
             parser.error("--exclude-person removed every person")
     try:
         result, validation, rendered_families, omitted_families = build_validated_svg(
-            people, families, args.title, args.root_name, args.omit_conflicting_families
+            people, families, args.title, args.root_name, args.omit_conflicting_families # , args.omit_cross_row_marriages
         )
     except ValueError as exc:
         parser.error(str(exc))

@@ -9,10 +9,10 @@
 <text class="legend" x="1511.995849609375" y="127" text-anchor="end" direction="ltr">Female</text>
 <rect x="1524.995849609375" y="111" width="20" height="20" rx="5" class="sex-unspecified" stroke="#344c68" stroke-width="1.5"/>
 <text class="legend" x="1661.995849609375" y="127" text-anchor="end" direction="ltr">Unspecified</text>
-<text class="gen" x="100" y="178">Ancestors · 1</text>
+<text class="gen" x="100" y="178">Parents · 1</text>
 <text class="gen" x="100" y="406">Home generation · 0</text>
-<text class="gen" x="100" y="634">Descendants · 1</text>
-<text class="gen" x="100" y="862">Descendants · 2</text>
+<text class="gen" x="100" y="634">Children · 1</text>
+<text class="gen" x="100" y="862">Grandchildren · 2</text>
 <g data-family-ref="@F1@" data-parent-lane="319.6" data-child-lane="402.4">
 <path class="connector-underlay" d="M 1024.995849609375 299 V 319.6"/>
 <path class="connector" data-role="parent-stem" data-person-ref="@I1@" d="M 1024.995849609375 299 V 319.6"/>
